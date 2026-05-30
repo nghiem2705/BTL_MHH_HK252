@@ -162,6 +162,7 @@ def solve_iap_model(file_path):
 
     # (C2) Giới hạn tối đa (B): Mỗi người không quá B ca
     B = int(W_avg * 1.5)  # Giả sử B = 1.5 lần trung bình, bạn có thể chỉnh lại
+    print(f" -> Mỗi cán bộ coi không quá: {B:.2f} ca.")
     for i in I:
         prob += lpSum([x[i][j] for j in J]) <= B, f"C2_Max_{i}"
 

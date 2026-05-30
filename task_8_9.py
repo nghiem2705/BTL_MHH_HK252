@@ -1,6 +1,7 @@
 import time as tm
+import pandas as pd
 from pulp import *
-from main import preprocess_iap_data 
+from task_6_7 import preprocess_iap_data 
 
 def evaluate_baseline(data):
     I, J, c, k, g, baseline = data['I'], data['J'], data['c'], data['k'], data['g'], data['baseline']
@@ -71,6 +72,30 @@ def tuning_and_analysis(file_path):
             print(f" -> Trạng thái: Tối ưu (Time: {exec_time:.2f}s)")
             print(f" -> Độ lệch Workload: {opt_fairness:.2f}")
             print(f" -> Số ca xếp trái sở thích: {opt_penalty}")
+            
+            # --- THÊM PHẦN XUẤT EXCEL CHO SCENARIO 3 ---
+            if s['name'] == "Scenario 3: Cân bằng (Balanced)":
+                print(" -> Đang trích xuất lịch phân công tối ưu...")
+                danh_sach_phan_cong = []
+                for i in I:
+                    for j in J:
+                        if x[i][j].varValue == 1.0:
+                            pref_str = 'Thích CS1' if g[i]==1 else ('Thích CS2' if g[i]==2 else 'Không ưu tiên')
+                            penalty_str = 'Có' if P[i][j] == 1 else 'Không'
+                            danh_sach_phan_cong.append({
+                                'MS Cán bộ': i,
+                                'MS Ca thi': j,
+                                'Cơ sở': k[j],
+                                'Sở thích cán bộ': pref_str,
+                                'Trái sở thích?': penalty_str
+                            })
+                
+                if danh_sach_phan_cong:
+                    df_result = pd.DataFrame(danh_sach_phan_cong)
+                    file_out = "Lich_Phan_Cong_Toi_Uu.xlsx"
+                    df_result.to_excel(file_out, index=False)
+                    print(f" -> ĐÃ LƯU THÀNH CÔNG RA FILE: {file_out}\n")
+                    
         else:
             print(f" -> Trạng thái: {LpStatus[prob.status]} (Cần nới lỏng thêm ràng buộc)")
 
